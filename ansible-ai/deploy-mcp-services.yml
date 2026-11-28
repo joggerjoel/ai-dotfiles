@@ -1,7 +1,8 @@
 ---
 # Self-hosted MCP servers run as docker compose stacks, one per directory under
 # ~/services (github-mcp-server, brave-search-mcp, …). Every stack found there
-# is managed — dropping a new compose dir in is enough to enrol it.
+# is managed — dropping a new compose dir in is enough to enrol it. Dot-prefixed
+# dirs (archives, parked stacks) are ignored.
 #
 # Two jobs, both idempotent:
 #   1. Survive a reboot. Each stack gets an enabled mcp-compose@<dir> systemd
@@ -39,9 +40,12 @@
         depth: 2
       register: compose_files
 
+    # find's `hidden` filter checks file names only, so a compose file inside a
+    # dot-dir (e.g. .archive-<stack>-<ts>) still matches. Dot-dirs are parked
+    # copies, not live stacks — drop them here.
     - name: Collect stack names
       ansible.builtin.set_fact:
-        mcp_stacks: "{{ compose_files.files | map(attribute='path') | map('dirname') | map('basename') | unique | sort }}"
+        mcp_stacks: "{{ compose_files.files | map(attribute='path') | map('dirname') | map('basename') | reject('match', '\\.') | unique | sort }}"
 
     - name: End host without stacks or systemd
       ansible.builtin.meta: end_host
