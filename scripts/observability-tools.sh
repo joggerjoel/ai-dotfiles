@@ -65,10 +65,10 @@ pyenv_python() {
   local installed configured
   installed="$(pyenv versions --bare 2>/dev/null | grep -E '^3\.[0-9]+\.[0-9]+$' || true)"
   [ -n "$installed" ] || return 1
-  configured="$(pyenv global 2>/dev/null | grep -m1 -E '^3\.[0-9]+\.[0-9]+$' || true)"
+  configured="$(grep -m1 -E '^3\.[0-9]+\.[0-9]+$' < <(pyenv global 2>/dev/null) || true)"
   # pyenv global can name a version that was never installed, which is exactly
   # the state that produces the shim failure this function exists to avoid.
-  if [ -n "$configured" ] && printf '%s\n' "$installed" | grep -qx "$configured"; then
+  if [ -n "$configured" ] && grep -qx "$configured" <<<"$installed"; then
     printf '%s\n' "$configured"
   else
     printf '%s\n' "$installed" | tail -1

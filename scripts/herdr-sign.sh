@@ -63,14 +63,14 @@ bin="$(readlink -f "$bin")"
 is_signed() { # <file>
   local info
   info="$(codesign -dv --verbose=2 "$1" 2>&1)" || return 1
-  printf '%s\n' "$info" | grep -qx "Identifier=$SIGN_ID" \
-    && printf '%s\n' "$info" | grep -qx "Authority=$IDENTITY"
+  grep -qx "Identifier=$SIGN_ID" <<<"$info" \
+    && grep -qx "Authority=$IDENTITY" <<<"$info"
 }
 
 # Self-signed leaf with only the codeSigning EKU. /usr/bin/openssl is LibreSSL,
 # whose PKCS#12 output `security import` reads without OpenSSL 3's -legacy.
 ensure_identity() {
-  security find-identity -p codesigning 2>/dev/null | grep -q "\"$IDENTITY\"" && return 0
+  grep -q "\"$IDENTITY\"" < <(security find-identity -p codesigning 2>/dev/null) && return 0
   local d rc=0
   d="$(mktemp -d "${TMPDIR:-/tmp}/herdr-sign.XXXXXX")" || return 1
   cat > "$d/c.cnf" <<EOF

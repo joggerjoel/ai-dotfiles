@@ -126,7 +126,7 @@ stop_worker() {
     recorded=$(recorded_pid)
     command=$(ps -p "$pid" -o command= 2>/dev/null || true)
     if [ "$pid" != "$recorded" ] || \
-        ! printf '%s\n' "$command" | grep -Eq '/scripts/worker-service\.cjs --daemon([[:space:]]|$)'; then
+        ! grep -Eq '/scripts/worker-service\.cjs --daemon([[:space:]]|$)' <<<"$command"; then
         echo "claude-mem: port $PORT is owned by an unverified process; refusing to stop PID $pid" >&2
         exit 1
     fi
@@ -173,7 +173,7 @@ report_timeout_env() {
         return 0
     fi
 
-    entry=$(worker_env_tokens "$pid" 2>/dev/null | grep -m1 '^CLAUDE_MEM_LLM_TIMEOUT_MS=' || true)
+    entry=$(grep -m1 '^CLAUDE_MEM_LLM_TIMEOUT_MS=' < <(worker_env_tokens "$pid" 2>/dev/null) || true)
     if [ -n "$entry" ]; then
         echo "claude-mem: worker PID $pid carries $entry"
     else

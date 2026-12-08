@@ -46,7 +46,7 @@ for entry in "${SKILLS[@]}"; do
 
   staged="$tmp/$name"
   cp -R "$from" "$staged"
-  if ! find "$staged" -maxdepth 1 -iname 'LICENSE*' -print -quit | grep -q .; then
+  if [ -z "$(find "$staged" -maxdepth 1 -iname 'LICENSE*' -print -quit)" ]; then
     cp "$source/LICENSE" "$staged/LICENSE"
   fi
   printf '%s %s %s\n' "$REPO" "$sha" "$upstream_path" > "$staged/.upstream"

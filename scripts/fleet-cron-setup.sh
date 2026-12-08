@@ -32,7 +32,7 @@ command -v crontab &>/dev/null || { warn "crontab not found — install cron fir
 
 case "${1:-}" in
   --remove)
-    if crontab -l 2>/dev/null | grep -qF "$MARKER"; then
+    if grep -qF "$MARKER" < <(crontab -l 2>/dev/null); then
       crontab -l 2>/dev/null | grep -vF "$MARKER" | crontab -
       ok "Removed the fleet-update cron job."
     else

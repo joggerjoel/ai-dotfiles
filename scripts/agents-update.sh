@@ -507,7 +507,7 @@ fi
 # one when attached (ahead of wave 2, so `update` runs authenticated);
 # on fleet/unattended runs, never block — say who must log in where.
 cursor_logged_in() {
-  $DOCTOR_TIMEOUT "$1" status </dev/null 2>&1 | grep -q "Logged in as"
+  grep -q "Logged in as" < <($DOCTOR_TIMEOUT "$1" status </dev/null 2>&1)
 }
 CURSOR_BIN="$HOME/.local/bin/cursor-agent"
 # Skipped under a locked keychain: login would fail the same way upgrades
@@ -705,14 +705,14 @@ nine_ver_json="$(curl -m 2 -fsS "http://127.0.0.1:${NINEROUTER_PORT}/api/version
 if [ -n "$nine_ver_json" ]; then
   nine_cur="$(printf '%s' "$nine_ver_json" | grep -o '"currentVersion":"[^"]*"' | cut -d'"' -f4)"
   nine_latest="$(printf '%s' "$nine_ver_json" | grep -o '"latestVersion":"[^"]*"' | cut -d'"' -f4)"
-  if printf '%s' "$nine_ver_json" | grep -q '"hasUpdate":true'; then
+  if grep -q '"hasUpdate":true' <<<"$nine_ver_json"; then
     warn "9router gateway on :${NINEROUTER_PORT} runs ${nine_cur:-?} — ${nine_latest:-newer} available (re-run ansible-ai/deploy-9router.yml)"
   else
     ok "9router: gateway up on :${NINEROUTER_PORT} (${nine_cur:-?}, latest)"
   fi
 elif curl -m 2 -fsS "http://127.0.0.1:${NINEROUTER_PORT}/api/health" >/dev/null 2>&1; then
   ok "9router: gateway up on :${NINEROUTER_PORT}"
-elif docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx 9router; then
+elif grep -qx 9router < <(docker ps -a --format '{{.Names}}' 2>/dev/null); then
   # The container exists here, so silence on its port is a fault, not absence.
   warn "9router: installed on this host but not answering on :${NINEROUTER_PORT} — check: docker ps -a; docker logs 9router"
 else

@@ -99,7 +99,7 @@ eq "the pyenv argv is ten elements on ten lines" "10" "$got"
 # --reinstall is what makes a second run converge instead of failing on "tool
 # already installed", and --editable is what makes the checkout the install.
 for flag in --reinstall --editable; do
-  if uv_install_cmd | grep -qx -- "$flag"; then
+  if grep -qx -- "$flag" < <(uv_install_cmd); then
     ok "the uv command carries $flag"
   else
     ko "the uv command carries $flag"

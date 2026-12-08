@@ -71,10 +71,10 @@ GASTOWN_DIR="$TMP/no-checkout"
 dir=$(fake_tools bare)
 out=$(with_path "$dir" cmd_check 2>&1); rc=$?
 eq "check exits 1 on a bare machine" "1" "$rc"
-printf '%s' "$out" | grep -q 'gastown is not checked out' && ok "check reports the missing checkout" || ko "check reports the missing checkout"
-printf '%s' "$out" | grep -q 'gt is not on PATH' && ok "check reports the missing binary" || ko "check reports the missing binary"
-printf '%s' "$out" | grep -q 'dolt is not on PATH' && ok "check reports a missing host tool" || ko "check reports a missing host tool"
-printf '%s' "$out" | grep -q '10 problem' && ok "check counts every problem" || ko "check counts every problem" "$(printf '%s' "$out" | tail -1)"
+grep -q 'gastown is not checked out' <<<"$out" && ok "check reports the missing checkout" || ko "check reports the missing checkout"
+grep -q 'gt is not on PATH' <<<"$out" && ok "check reports the missing binary" || ko "check reports the missing binary"
+grep -q 'dolt is not on PATH' <<<"$out" && ok "check reports a missing host tool" || ko "check reports a missing host tool"
+grep -q '10 problem' <<<"$out" && ok "check counts every problem" || ko "check counts every problem" "$(printf '%s' "$out" | tail -1)"
 
 # --- the pin to the fix branch ------------------------------------------------
 # A throwaway repository stands in for the checkout: main, plus a fix branch
@@ -111,18 +111,18 @@ rm "$repo/dirty"
 
 out=$(GASTOWN_BRANCH=no-such-branch converge_checkout "$repo" 2>&1); rc=$?
 eq "an absent fix branch fails" "1" "$rc"
-printf '%s' "$out" | grep -q 'not upstream' && ok "and says why" || ko "and says why" "$out"
+grep -q 'not upstream' <<<"$out" && ok "and says why" || ko "and says why" "$out"
 
 gc checkout --quiet -b fix-without-trust "$fix1"
 out=$(GASTOWN_BRANCH=fix-without-trust converge_checkout "$repo" 2>&1); rc=$?
 eq "a pinned branch missing a required commit fails" "1" "$rc"
-printf '%s' "$out" | grep -q "$fix2" && ok "and names the missing commit" || ko "and names the missing commit" "$out"
+grep -q "$fix2" <<<"$out" && ok "and names the missing commit" || ko "and names the missing commit" "$out"
 
 GASTOWN_DIR="$repo"
 out=$(with_path "$(fake_tools pinbare):$(dirname "$(command -v git)")" cmd_check 2>&1)
-printf '%s' "$out" | grep -q 'not the pinned fix/dashboard-local-time' \
+grep -q 'not the pinned fix/dashboard-local-time' <<<"$out" \
   && ok "check reports a checkout off the pinned branch" || ko "check reports a checkout off the pinned branch"
-printf '%s' "$out" | grep -q "lacks required commit $fix2" \
+grep -q "lacks required commit $fix2" <<<"$out" \
   && ok "check reports a missing required commit" || ko "check reports a missing required commit"
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"

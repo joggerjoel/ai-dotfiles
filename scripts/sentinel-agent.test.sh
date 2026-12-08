@@ -298,7 +298,7 @@ echo "guard"
 guard_case() {  # guard_case NAME SNIPPET REASON-REGEX
   reset_project; write_registry; edit "$2"
   run_sa demo 02
-  if issues_unchanged && echo "$out" | grep -Eq "sentinel-issues.json edit rejected.*$3"; then ok "rejects: $1"
+  if issues_unchanged && grep -Eq "sentinel-issues.json edit rejected.*$3" <<<"$out"; then ok "rejects: $1"
   else bad "rejects: $1" "$out"; fi
 }
 guard_case "open issue moved to accepted" 'issue("02-A")["status"] = "accepted"' "from open to accepted"

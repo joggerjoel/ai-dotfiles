@@ -442,7 +442,7 @@ probe_skills() {
     dir="$(dirname "$skill_md")"
     name="$(basename "$dir")"
 
-    if ! head -1 "$skill_md" | grep -q '^---'; then
+    if ! grep -q '^---' < <(head -1 "$skill_md"); then
       add_finding skill "$name" fail "SKILL.md has no frontmatter block" no
       continue
     fi

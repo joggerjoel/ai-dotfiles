@@ -54,7 +54,7 @@ CRON_LINE="${CRON_MIN} */${CRON_EVERY_HOURS} * * * TZ=${CRON_TZ} ${CASS_BIN} ind
 
 case "${1:-}" in
   --remove)
-    if crontab -l 2>/dev/null | grep -qF "$MARKER"; then
+    if grep -qF "$MARKER" < <(crontab -l 2>/dev/null); then
       crontab -l 2>/dev/null | grep -vF "$MARKER" | crontab -
       ok "Removed the cass index refresh cron job."
     else

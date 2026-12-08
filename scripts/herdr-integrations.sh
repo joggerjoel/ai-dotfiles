@@ -83,7 +83,7 @@ for target in $HERDR_INTEGRATION_TARGETS; do
   out="$(herdr integration install "$target" 2>&1)"
   rc=$?
   last_line="$(printf '%s\n' "$out" | tail -n 1)"
-  if printf '%s\n' "$out" | grep -q "not found.*install .* first"; then
+  if grep -q "not found.*install .* first" <<<"$out"; then
     # "pi extension directory not found at ~/.pi/agent/extensions. install pi first"
     # Checked before rc: most targets exit 0 here, but antigravity-cli exits 1
     # for the same "harness absent" case, and an absent harness is a skip.

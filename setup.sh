@@ -2026,15 +2026,15 @@ cmd_setup() {
     # The tag answers "will picking this prompt me?", so it reads ~/.claude/.env
     # the same way the install loop below does. A fixed "needs API key" told a
     # user whose keys were all in place that none of them were.
-    local tag="" var missing=""
+    local tag="" var missing_keys=""
     if [ "$needs_key" = "yes" ]; then
       for var in "$(get_field "$entry" 4)" "$(get_field "$entry" 6)"; do
         [ -n "$var" ] || continue
-        [ -n "$(env_file_key "$var")" ] || missing="${missing:+$missing, }$var"
+        [ -n "$(env_file_key "$var")" ] || missing_keys="${missing_keys:+$missing_keys, }$var"
       done
     fi
-    if [ -n "$missing" ]; then
-      tag="${DIM}[needs ${missing}]${RESET}"
+    if [ -n "$missing_keys" ]; then
+      tag="${DIM}[needs ${missing_keys}]${RESET}"
     elif [ "$needs_key" = "yes" ]; then
       tag="${GREEN}[key in ~/.claude/.env]${RESET}"
     else

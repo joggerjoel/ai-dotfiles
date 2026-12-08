@@ -106,7 +106,7 @@ TPL="$ROOT/ansible-ai/templates/prometheus.yml.j2"
 
 # trim_blocks and lstrip_blocks are what keep the indentation correct, and
 # ansible only applies them because the template declares them on line 1.
-if head -1 "$TPL" | grep -q 'trim_blocks: True' && head -1 "$TPL" | grep -q 'lstrip_blocks: True'; then
+if grep -q 'trim_blocks: True' < <(head -1 "$TPL") && grep -q 'lstrip_blocks: True' < <(head -1 "$TPL"); then
   ok "the scrape template declares the jinja flags its indentation depends on"
 else
   ko "the scrape template declares the jinja flags its indentation depends on"

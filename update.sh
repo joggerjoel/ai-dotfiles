@@ -540,7 +540,7 @@ if [ "$RUN_AGENTS" = "yes" ] && [ -x "$DOTFILES_DIR/scripts/vendor-9router-skill
   if ! command -v gh &>/dev/null; then
     skip "gh CLI not available — skills not re-vendored"
   elif "$DOTFILES_DIR/scripts/vendor-9router-skills.sh" --deploy >/dev/null 2>&1; then
-    if git -C "$DOTFILES_DIR" status --porcelain -- skills/9router\* 2>/dev/null | grep -q .; then
+    if [ -n "$(git -C "$DOTFILES_DIR" status --porcelain -- skills/9router\* 2>/dev/null)" ]; then
       ok "Re-vendored from decolua/9router → ~/.claude/skills"
       warn "skills/ has uncommitted changes — commit + push so the fleet picks them up"
     else
@@ -578,7 +578,7 @@ if [ "$RUN_AGENTS" = "yes" ] && [ -x "$DOTFILES_DIR/scripts/vendor-unlazy-skill.
   if ! command -v git &>/dev/null; then
     skip "git not available — skill not re-vendored"
   elif "$DOTFILES_DIR/scripts/vendor-unlazy-skill.sh" --deploy >/dev/null 2>&1; then
-    if git -C "$DOTFILES_DIR" status --porcelain -- skills/unlazy 2>/dev/null | grep -q .; then
+    if [ -n "$(git -C "$DOTFILES_DIR" status --porcelain -- skills/unlazy 2>/dev/null)" ]; then
       ok "Re-vendored from Leonxlnx/unlazy → ~/.claude/skills + ~/.codex/skills"
       warn "skills/unlazy changed — the checker is gitignored, so the diff will not show it; review upstream at the new .upstream pin, then commit + push"
     else
@@ -625,7 +625,7 @@ if [ "$RUN_AGENTS" = "yes" ] && [ -x "$DOTFILES_DIR/scripts/vendor-rayfernando-s
   if ! command -v git &>/dev/null; then
     skip "git not available — WAVES skills not re-vendored"
   elif "$DOTFILES_DIR/scripts/vendor-rayfernando-skills.sh" --deploy >/dev/null 2>&1; then
-    if git -C "$DOTFILES_DIR" status --porcelain -- skills/waves skills/waves-codex skills-local/.upstream-rayfernando-waves 2>/dev/null | grep -q .; then
+    if [ -n "$(git -C "$DOTFILES_DIR" status --porcelain -- skills/waves skills/waves-codex skills-local/.upstream-rayfernando-waves 2>/dev/null)" ]; then
       ok "Re-vendored RayFernando WAVES skills → Claude + Codex"
       warn "WAVES skills changed — commit + push before running just fleet-update"
     else
